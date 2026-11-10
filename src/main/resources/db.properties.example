@@ -1,0 +1,5 @@
+# Copy this file to db.properties (same folder) and fill in your local MySQL login.
+# db.properties is git-ignored, so each teammate keeps their own password out of the repo.
+db.url=jdbc:mysql://localhost:3306/babylon?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+db.user=babylon_app
+db.password=babylon_dev_pw
