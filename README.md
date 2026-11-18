@@ -26,6 +26,8 @@ You don't need to install Tomcat yourself. Maven downloads Tomcat 10.1 the first
 
 ```bash
 mysql -u root < db/00_setup.sql          # add -p if your root user has a password
+mysql -u babylon_app -pbabylon_dev_pw babylon < db/01_schema.sql
+mysql -u babylon_app -pbabylon_dev_pw babylon < db/02_seed.sql
 ```
 
 ### 3. Point the app at your database (one time)
