@@ -73,6 +73,7 @@ CREATE TABLE BookAuthor (
   book_id    INT NOT NULL,
   author_id  INT NOT NULL,
   PRIMARY KEY (book_id, author_id),
+  KEY idx_bookauthor_author (author_id),
   CONSTRAINT fk_bookauthor_book
     FOREIGN KEY (book_id) REFERENCES Book (book_id),
   CONSTRAINT fk_bookauthor_author
@@ -100,6 +101,7 @@ CREATE TABLE Orders (
   status         VARCHAR(20)  NOT NULL,
   PRIMARY KEY (order_id),
   KEY idx_orders_user (user_id),
+  KEY idx_orders_status (status),
   CONSTRAINT fk_orders_user
     FOREIGN KEY (user_id) REFERENCES `User` (user_id),
   CONSTRAINT chk_order_status CHECK (
@@ -116,6 +118,7 @@ CREATE TABLE OrderItem (
   price_at_purchase  DECIMAL(8,2)  NOT NULL,
   PRIMARY KEY (order_item_id),
   UNIQUE KEY uq_orderitem_order_book (order_id, book_id),
+  KEY idx_orderitem_book (book_id),
   CONSTRAINT fk_orderitem_book
     FOREIGN KEY (book_id) REFERENCES Book (book_id),
   CONSTRAINT fk_orderitem_order
@@ -146,6 +149,7 @@ CREATE TABLE CartItem (
   quantity      INT NOT NULL,
   PRIMARY KEY (cart_item_id),
   UNIQUE KEY uq_cart_user_book (user_id, book_id),
+  KEY idx_cart_book (book_id),
   CONSTRAINT fk_cart_book
     FOREIGN KEY (book_id) REFERENCES Book (book_id),
   CONSTRAINT fk_cart_user
@@ -162,6 +166,7 @@ CREATE TABLE Review (
   post_date   DATE          NOT NULL,
   PRIMARY KEY (review_id),
   UNIQUE KEY uq_review_user_book (user_id, book_id),
+  KEY idx_review_book (book_id),
   CONSTRAINT fk_review_book
     FOREIGN KEY (book_id) REFERENCES Book (book_id),
   CONSTRAINT fk_review_user
