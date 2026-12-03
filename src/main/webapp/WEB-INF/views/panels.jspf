@@ -1,0 +1,74 @@
+<div id="cart-panel" data-swap class="overlay" ${openCart ? '' : 'hidden'}>
+<a class="scrim" href="${ctx}<c:out value='${here}'/>" data-close-panel tabindex="-1" aria-label="Close cart"></a>
+<aside class="panel" aria-label="Your cart">
+<div class="panel-head">
+<div class="cart-title"><h2 class="h2">Your cart</h2><span>${fmt.plural(cartCount, 'copy', 'copies')}</span></div>
+<a class="icon-btn" href="${ctx}<c:out value='${here}'/>" data-close-panel aria-label="Close cart"><t:icon name="x"/></a>
+</div>
+<c:choose>
+<c:when test="${empty cartLines}">
+<div class="cart-empty">
+<b>Nothing in here yet.</b>
+<p>Tap the plus on any book and it lands here.</p>
+<a class="btn" href="${ctx}/catalog">Browse the shelf</a>
+</div>
+</c:when>
+<c:otherwise>
+<div class="cart-lines">
+<c:forEach var="line" items="${cartLines}">
+<div class="cart-line">
+<div class="art"><t:cover title="${line.title}" authors="${line.authors}" genre="${line.genre}" bookId="${line.bookId}"/></div>
+<div class="body">
+<div class="top">
+<div class="names"><a class="text-btn" href="${ctx}/book?id=${line.bookId}"><c:out value="${line.title}"/></a><span>${fmt.money(line.price)} each</span></div>
+<form method="post" action="${ctx}/cart" data-live>
+<input type="hidden" name="action" value="remove">
+<input type="hidden" name="cartItemId" value="${line.cartItemId}">
+<input type="hidden" name="panel" value="cart">
+<input type="hidden" name="back" value="<c:out value='${here}'/>">
+<button type="submit" class="sbtn remove" aria-label="Remove <c:out value='${line.title}'/>"><t:icon name="trash" small="true"/></button>
+</form>
+</div>
+<div class="bottom">
+<t:cartstep line="${line}" panel="true"/>
+<span>${fmt.money(line.lineTotal)}</span>
+</div>
+<c:if test="${line.quantity >= line.inventoryQuantity}">
+<div class="all">That is every copy in stock (${line.inventoryQuantity}).</div>
+</c:if>
+</div>
+</div>
+</c:forEach>
+</div>
+<div class="cart-foot">
+<div class="total-row"><b>Total</b><span>${fmt.money(cartTotal)}</span></div>
+<a class="btn btn-xl" href="${ctx}/checkout">Checkout · ${fmt.money(cartTotal)}</a>
+<a class="btn-2" href="${ctx}<c:out value='${here}'/>" data-close-panel>Keep browsing</a>
+</div>
+</c:otherwise>
+</c:choose>
+</aside>
+</div>
+
+<div id="toast" data-swap class="toast-dock">
+<c:set var="toastText" value="${not empty notice ? notice : error}"/>
+<c:if test="${not empty toastText}">
+<div class="toast pop" role="status" data-toast>
+<span><c:out value="${toastText}"/></span>
+<c:if test="${not empty notice and toastAction == 'cart'}">
+<a class="toast-action" href="${ctx}/cart" data-open-cart>View cart</a>
+</c:if>
+<c:if test="${not empty notice and toastAction == 'undo'}">
+<form method="post" action="${ctx}/cart" data-live>
+<input type="hidden" name="action" value="restore">
+<input type="hidden" name="bookId" value="${undoBookId}">
+<input type="hidden" name="quantity" value="${undoQuantity}">
+<input type="hidden" name="back" value="<c:out value='${here}'/>">
+<c:if test="${openCart}"><input type="hidden" name="panel" value="cart"></c:if>
+<button type="submit" class="toast-action">Undo</button>
+</form>
+</c:if>
+</div>
+</c:if>
+</div>
+<script src="${ctx}/js/app.js?v=2" defer></script>

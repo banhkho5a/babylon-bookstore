@@ -1,24 +1,51 @@
-<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" trimDirectiveWhitespaces="true" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Log in - Babylon</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+<title>Log in - Babylon</title>
+<%@ include file="head.jspf" %>
 </head>
 <body>
-  <main class="card narrow">
-    <h1>Babylon</h1>
-    <p class="muted">Members sign in to browse and order.</p>
-    <c:if test="${not empty error}"><p class="err"><c:out value="${error}"/></p></c:if>
-    <form method="post" action="${pageContext.request.contextPath}/login">
-      <label>Email <input type="email" name="email" value="<c:out value='${email}'/>" required></label>
-      <label>Password <input type="password" name="password" required></label>
-      <button type="submit">Log in</button>
-    </form>
-    <p><a href="${pageContext.request.contextPath}/register">Create an account</a></p>
-    <p class="muted">Sample member: ava.nguyen@example.com / bookstore1</p>
-  </main>
+<div class="guest">
+<div class="guest-wall">
+<div class="guest-covers" aria-hidden="true">
+<c:forEach var="book" items="${wall}">
+<div><t:cover title="${book.title}" authors="${book.authors}" genre="${book.genre}" bookId="${book.bookId}"/></div>
+</c:forEach>
+</div>
+<div class="guest-fade">
+<div class="guest-brand"><svg aria-hidden="true" width="60" height="52" viewBox="0 0 30 26" fill="#16663A"><rect x="10" y="0" width="10" height="6" rx="1"></rect><rect x="5" y="10" width="20" height="6" rx="1"></rect><rect x="0" y="20" width="30" height="6" rx="1"></rect></svg><span>Babylon</span></div>
+<p><c:out value="A members-only bookshop.${empty titleCount ? '' : ' '.concat(titleCount).concat(' titles across ').concat(genreCount).concat(' genres.')}"/></p>
+</div>
+</div>
+<main class="guest-main">
+<form class="guest-form" method="post" action="${ctx}/login">
+<div class="head">
+<div class="label">Members only</div>
+<h1 class="h1 h1-form">Welcome back.</h1>
+</div>
+<c:if test="${not empty error}">
+<div class="err" role="alert"><c:out value="${error}"/></div>
+</c:if>
+<div class="field">
+<label for="lg-email" class="label">Email</label>
+<input id="lg-email" class="input" type="email" name="email" value="<c:out value='${email}'/>" autocomplete="username" required>
+</div>
+<div class="field">
+<label for="lg-pw" class="label">Password</label>
+<div class="pw-wrap">
+<input id="lg-pw" class="input" type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+<button type="button" class="pw-toggle" data-pw-toggle="lg-pw">Show</button>
+</div>
+</div>
+<button type="submit" class="btn btn-tall">Log in <t:icon name="right"/></button>
+<div class="guest-switch"><span>New to Babylon?</span><a class="link-btn" href="${ctx}/register">Create an account</a></div>
+</form>
+</main>
+</div>
+<script src="${ctx}/js/app.js?v=2" defer></script>
 </body>
 </html>
