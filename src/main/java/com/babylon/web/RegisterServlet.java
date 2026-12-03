@@ -24,6 +24,7 @@ public class RegisterServlet extends HttpServlet {
             Web.redirect(req, resp, "/catalog");
             return;
         }
+        Web.loadWall(req);
         Web.show(req, resp, "register.jsp");
     }
 
@@ -38,16 +39,18 @@ public class RegisterServlet extends HttpServlet {
         keep(req, firstName, lastName, address, email);
         if (password == null || !password.equals(confirm)) {
             req.setAttribute("error", "The two passwords do not match.");
+            Web.loadWall(req);
             Web.show(req, resp, "register.jsp");
             return;
         }
         try {
             User user = accounts.register(firstName, lastName, address, email, password);
             Web.remember(req, user);
-            Web.flash(req, "notice", "Your account is ready.");
+            Web.flash(req, "notice", "Welcome to Babylon, " + user.getFirstName() + ".");
             Web.redirect(req, resp, "/catalog");
         } catch (ServiceException e) {
             req.setAttribute("error", e.getMessage());
+            Web.loadWall(req);
             Web.show(req, resp, "register.jsp");
         }
     }

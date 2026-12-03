@@ -10,8 +10,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.List;
 
-/** GET /reviews lists delivered books this member has not reviewed yet. */
+/** GET /reviews lists delivered books still waiting for a review, then the member's own reviews. */
 @WebServlet("/reviews")
 public class ReviewServlet extends HttpServlet {
 
@@ -20,11 +21,14 @@ public class ReviewServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
-            req.setAttribute("waiting", reviews.booksAwaitingReview(Web.member(req).getUserId()));
-            Web.show(req, resp, "reviews.jsp");
+            int userId = Web.member(req).getUserId();
+            req.setAttribute("waiting", reviews.awaiting(userId));
+            req.setAttribute("mine", reviews.writtenBy(userId));
         } catch (ServiceException e) {
             req.setAttribute("error", e.getMessage());
-            Web.show(req, resp, "reviews.jsp");
+            req.setAttribute("waiting", List.of());
+            req.setAttribute("mine", List.of());
         }
+        Web.show(req, resp, "reviews.jsp");
     }
 }

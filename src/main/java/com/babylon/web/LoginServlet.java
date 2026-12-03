@@ -24,6 +24,7 @@ public class LoginServlet extends HttpServlet {
             Web.redirect(req, resp, "/catalog");
             return;
         }
+        Web.loadWall(req);
         Web.show(req, resp, "login.jsp");
     }
 
@@ -37,6 +38,7 @@ public class LoginServlet extends HttpServlet {
         } catch (ServiceException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("email", email);
+            Web.loadWall(req);
             Web.show(req, resp, "login.jsp");
         }
     }

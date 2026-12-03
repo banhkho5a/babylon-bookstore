@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
 
-/** Sends guests to the login page. Login, register, health, and CSS stay public. */
+/** Sends guests to the login page. Login, register, health, CSS, and scripts stay public. */
 @WebFilter("/*")
 public class LoginFilter implements Filter {
 
@@ -29,7 +29,7 @@ public class LoginFilter implements Filter {
             resp.sendRedirect(req.getContextPath() + "/catalog");
             return;
         }
-        if (member != null || OPEN.contains(path) || path.startsWith("/css/")) {
+        if (member != null || OPEN.contains(path) || path.startsWith("/css/") || path.startsWith("/js/")) {
             chain.doFilter(request, response);
             return;
         }

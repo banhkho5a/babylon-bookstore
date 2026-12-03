@@ -1,5 +1,6 @@
 package com.babylon.web;
 
+import com.babylon.model.CatalogBook;
 import com.babylon.service.CatalogService;
 import com.babylon.service.ServiceException;
 
@@ -10,36 +11,79 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-/** GET /catalog. A blank search lists every book. */
+/**
+ * GET /catalog is the shelf. q searches title, author, and genre together, genre
+ * narrows the result to one genre, sort orders it, and quick opens one book in the
+ * side panel. A blank search lists every book.
+ */
 @WebServlet("/catalog")
 public class CatalogServlet extends HttpServlet {
+
+    private static final Set<String> SORTS = Set.of("title", "rating", "low", "high", "new");
 
     private final CatalogService catalog = new CatalogService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String by = req.getParameter("by");
         String query = req.getParameter("q");
-        if (by == null || by.isBlank()) {
-            by = "title";
+        query = query == null ? "" : query.trim();
+        String genre = req.getParameter("genre");
+        genre = genre == null ? "" : genre.trim();
+        String sort = req.getParameter("sort");
+        if (sort == null || !SORTS.contains(sort)) {
+            sort = "title";
         }
-        req.setAttribute("by", by);
-        req.setAttribute("q", query == null ? "" : query);
+        req.setAttribute("q", query);
+        req.setAttribute("genre", genre);
+        req.setAttribute("sort", sort);
         try {
-            if (query == null || query.isBlank()) {
-                req.setAttribute("books", catalog.listBooks());
-            } else if ("author".equals(by)) {
-                req.setAttribute("books", catalog.searchByAuthor(query));
-            } else if ("genre".equals(by)) {
-                req.setAttribute("books", catalog.searchByGenre(query));
-            } else {
-                req.setAttribute("books", catalog.searchByTitle(query));
+            List<CatalogBook> found = catalog.shelf(query, sort);
+            Map<String, Integer> genres = catalog.genreCounts();
+            int total = 0;
+            for (int count : genres.values()) {
+                total += count;
             }
-            Web.show(req, resp, "catalog.jsp");
+            if (!genres.containsKey(genre)) {
+                genre = "";
+                req.setAttribute("genre", genre);
+            }
+            List<CatalogBook> shown = new ArrayList<>();
+            for (CatalogBook book : found) {
+                if (genre.isEmpty() || genre.equals(book.getGenre())) {
+                    shown.add(book);
+                }
+            }
+            List<Tab> chips = new ArrayList<>();
+            chips.add(new Tab("All", "", found.size(), genre.isEmpty()));
+            for (String name : genres.keySet()) {
+                int count = 0;
+                for (CatalogBook book : found) {
+                    if (name.equals(book.getGenre())) {
+                        count++;
+                    }
+                }
+                chips.add(new Tab(name, name, count, name.equals(genre)));
+            }
+            req.setAttribute("books", shown);
+            req.setAttribute("chips", chips);
+            req.setAttribute("totalBooks", total);
+            int quick = Web.positive(req.getParameter("quick"));
+            if (quick > 0) {
+                req.setAttribute("quickBook", catalog.bookDetails(quick));
+            }
         } catch (ServiceException e) {
             req.setAttribute("error", e.getMessage());
-            Web.show(req, resp, "catalog.jsp");
+            if (req.getAttribute("books") == null) {
+                req.setAttribute("books", List.of());
+                req.setAttribute("chips", List.of());
+                req.setAttribute("totalBooks", 0);
+            }
         }
+        Web.show(req, resp, "catalog.jsp");
     }
 }
