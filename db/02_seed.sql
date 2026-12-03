@@ -57,7 +57,7 @@ INSERT INTO `User` (user_id, first_name, last_name, address, email_address, pass
   (12, 'Lila',   'Cohen',   '42 Market St, San Jose, CA 95113',    'lila.cohen@example.com',    @password_hash),
   (13, 'Mateo',  'Alvarez', '155 Park Ave, Sunnyvale, CA 94087',   'mateo.alvarez@example.com', @password_hash),
   (14, 'Nora',   'Jensen',  '8 Laurel St, Campbell, CA 95008',     'nora.jensen@example.com',   @password_hash),
-  (15, 'Omar',   'Haddad',  '670 First St, San Jose, CA 95112',    'omar.haddad@example.com',   @password_has),
+  (15, 'Omar',   'Haddad',  '670 First St, San Jose, CA 95112',    'omar.haddad@example.com',   @password_hash),
   (16, 'Priya',  'Shah',    '231 Second St, San Jose, CA 95113',   'priya.shah@example.com',    @password_hash),
   (17, 'Riley',  'Stone',   '74 Garden Ave, San Jose, CA 95126',   'riley.stone@example.com',   @password_hash),
   (18, 'Samira', 'Cole',    '18 River St, Santa Clara, CA 95051',   'samira.cole@example.com',  @password_hash),
