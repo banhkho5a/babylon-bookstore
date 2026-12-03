@@ -1,0 +1,14 @@
+<header class="top">
+  <a class="brand" href="${pageContext.request.contextPath}/catalog">Babylon</a>
+  <nav>
+    <a href="${pageContext.request.contextPath}/catalog">Catalog</a>
+    <a href="${pageContext.request.contextPath}/cart">Cart</a>
+    <a href="${pageContext.request.contextPath}/orders">Orders</a>
+    <a href="${pageContext.request.contextPath}/reviews">Reviews</a>
+    <a href="${pageContext.request.contextPath}/profile">Profile</a>
+    <a href="${pageContext.request.contextPath}/logout">Log out</a>
+  </nav>
+  <span class="who"><c:out value="${sessionScope.member.firstName}"/></span>
+</header>
+<c:if test="${not empty notice}"><p class="ok"><c:out value="${notice}"/></p></c:if>
+<c:if test="${not empty error}"><p class="err"><c:out value="${error}"/></p></c:if>
