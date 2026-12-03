@@ -11,6 +11,9 @@ public class CartLine {
     private String title;
     private int quantity;
     private BigDecimal price;
+    private String authors;
+    private String genre;
+    private int inventoryQuantity;
 
     public int getCartItemId() {
         return cartItemId;
@@ -58,6 +61,30 @@ public class CartLine {
 
     public void setPrice(BigDecimal price) {
         this.price = price;
+    }
+
+    public String getAuthors() {
+        return authors;
+    }
+
+    public void setAuthors(String authors) {
+        this.authors = authors;
+    }
+
+    public String getGenre() {
+        return genre;
+    }
+
+    public void setGenre(String genre) {
+        this.genre = genre;
+    }
+
+    public int getInventoryQuantity() {
+        return inventoryQuantity;
+    }
+
+    public void setInventoryQuantity(int inventoryQuantity) {
+        this.inventoryQuantity = inventoryQuantity;
     }
 
     public BigDecimal getLineTotal() {

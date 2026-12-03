@@ -1,5 +1,6 @@
 package com.babylon.model;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,5 +33,23 @@ public class OrderHistory {
 
     public void setLines(List<OrderLine> lines) {
         this.lines = lines;
+    }
+
+    /** Copies across every line of the order. */
+    public int getCopies() {
+        int copies = 0;
+        for (OrderLine line : lines) {
+            copies += line.getQuantity();
+        }
+        return copies;
+    }
+
+    /** Sum of the line totals at the purchase price. */
+    public BigDecimal getTotal() {
+        BigDecimal total = BigDecimal.ZERO;
+        for (OrderLine line : lines) {
+            total = total.add(line.getLineTotal());
+        }
+        return total;
     }
 }

@@ -135,6 +135,10 @@ public final class OrderService {
         });
     }
 
+    public int countFor(int userId) throws ServiceException {
+        return Connections.query(conn -> orders.countByUser(conn, userId));
+    }
+
     public void markEnRoute(int orderId) throws ServiceException {
         try (Connection conn = Db.getConnection()) {
             if (orders.markEnRoute(conn, orderId) != 1) {

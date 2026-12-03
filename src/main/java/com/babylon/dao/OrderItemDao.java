@@ -86,8 +86,12 @@ public final class OrderItemDao {
 
     public List<OrderLine> findLinesByOrder(Connection conn, int orderId) throws SQLException {
         String sql = """
-                SELECT oi.order_item_id, oi.order_id, oi.book_id, b.title,
-                       oi.quantity, oi.price_at_purchase
+                SELECT oi.order_item_id, oi.order_id, oi.book_id, b.title, b.genre,
+                       oi.quantity, oi.price_at_purchase,
+                       (SELECT GROUP_CONCAT(a.author_name ORDER BY a.author_name SEPARATOR ', ')
+                          FROM BookAuthor ba
+                          JOIN Author a ON a.author_id = ba.author_id
+                         WHERE ba.book_id = b.book_id) AS authors
                 FROM OrderItem oi
                 JOIN Book b ON b.book_id = oi.book_id
                 WHERE oi.order_id = ?
@@ -103,6 +107,8 @@ public final class OrderItemDao {
                     line.setOrderId(rs.getInt("order_id"));
                     line.setBookId(rs.getInt("book_id"));
                     line.setTitle(rs.getString("title"));
+                    line.setGenre(rs.getString("genre"));
+                    line.setAuthors(rs.getString("authors"));
                     line.setQuantity(rs.getInt("quantity"));
                     line.setPriceAtPurchase(rs.getBigDecimal("price_at_purchase"));
                     rows.add(line);

@@ -125,6 +125,15 @@ public final class OrderDao {
         }
     }
 
+    public int countByUser(Connection conn, int userId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM Orders WHERE user_id = ?")) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
     public List<Order> findAll(Connection conn) throws SQLException {
         String sql = """
                 SELECT order_id, user_id, order_date, arrival_date, status
