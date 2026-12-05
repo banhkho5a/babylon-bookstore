@@ -2,8 +2,10 @@ package com.babylon.service;
 
 import com.babylon.dao.ReviewDao;
 import com.babylon.db.Db;
+import com.babylon.model.AwaitingReview;
 import com.babylon.model.Book;
 import com.babylon.model.Review;
+import com.babylon.model.ReviewLine;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -21,6 +23,18 @@ public final class ReviewService {
 
     public List<Book> booksAwaitingReview(int userId) throws ServiceException {
         return Connections.query(conn -> reviews.findBooksAwaitingReview(conn, userId));
+    }
+
+    public List<AwaitingReview> awaiting(int userId) throws ServiceException {
+        return Connections.query(conn -> reviews.findAwaitingByUser(conn, userId));
+    }
+
+    public List<ReviewLine> writtenBy(int userId) throws ServiceException {
+        return Connections.query(conn -> reviews.findLinesByUser(conn, userId));
+    }
+
+    public int countFor(int userId) throws ServiceException {
+        return Connections.query(conn -> reviews.countByUser(conn, userId));
     }
 
     public Review write(int userId, int bookId, int rating, String bodyText) throws ServiceException {

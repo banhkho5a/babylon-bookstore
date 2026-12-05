@@ -11,6 +11,8 @@ public class OrderLine {
     private String title;
     private int quantity;
     private BigDecimal priceAtPurchase;
+    private String authors;
+    private String genre;
 
     public int getOrderItemId() {
         return orderItemId;
@@ -58,6 +60,22 @@ public class OrderLine {
 
     public void setPriceAtPurchase(BigDecimal priceAtPurchase) {
         this.priceAtPurchase = priceAtPurchase;
+    }
+
+    public String getAuthors() {
+        return authors;
+    }
+
+    public void setAuthors(String authors) {
+        this.authors = authors;
+    }
+
+    public String getGenre() {
+        return genre;
+    }
+
+    public void setGenre(String genre) {
+        this.genre = genre;
     }
 
     public BigDecimal getLineTotal() {

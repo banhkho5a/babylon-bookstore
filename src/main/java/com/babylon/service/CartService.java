@@ -78,11 +78,15 @@ public final class CartService {
         }
     }
 
-    public void remove(int userId, int cartItemId) throws ServiceException {
+    /** Removes one cart line and returns what it held, so the page can offer to put it back. */
+    public CartItem remove(int userId, int cartItemId) throws ServiceException {
         try (Connection conn = Db.getConnection()) {
-            if (carts.deleteForUser(conn, cartItemId, userId) == 0) {
+            CartItem item = carts.findById(conn, cartItemId);
+            if (item == null || item.getUserId() != userId
+                    || carts.deleteForUser(conn, cartItemId, userId) == 0) {
                 throw new ServiceException("That cart item does not exist.");
             }
+            return item;
         } catch (SQLException e) {
             throw new ServiceException("The cart item could not be removed.", e);
         }

@@ -2,6 +2,8 @@ package com.babylon.web;
 
 import com.babylon.model.User;
 import com.babylon.service.AccountService;
+import com.babylon.service.OrderService;
+import com.babylon.service.ReviewService;
 import com.babylon.service.ServiceException;
 
 import jakarta.servlet.ServletException;
@@ -17,10 +19,16 @@ import java.io.IOException;
 public class ProfileServlet extends HttpServlet {
 
     private final AccountService accounts = new AccountService();
+    private final OrderService orders = new OrderService();
+    private final ReviewService reviews = new ReviewService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        Web.show(req, resp, "profile.jsp");
+        User member = Web.member(req);
+        req.setAttribute("firstName", member.getFirstName());
+        req.setAttribute("lastName", member.getLastName());
+        req.setAttribute("address", member.getAddress());
+        showProfile(req, resp, member);
     }
 
     @Override
@@ -36,8 +44,23 @@ public class ProfileServlet extends HttpServlet {
             Web.flash(req, "notice", "Profile saved.");
             Web.redirect(req, resp, "/profile");
         } catch (ServiceException e) {
-            req.setAttribute("error", e.getMessage());
-            Web.show(req, resp, "profile.jsp");
+            req.setAttribute("profileError", e.getMessage());
+            req.setAttribute("firstName", req.getParameter("firstName"));
+            req.setAttribute("lastName", req.getParameter("lastName"));
+            req.setAttribute("address", req.getParameter("address"));
+            showProfile(req, resp, member);
         }
+    }
+
+    private void showProfile(HttpServletRequest req, HttpServletResponse resp, User member)
+            throws ServletException, IOException {
+        try {
+            req.setAttribute("orderCount", orders.countFor(member.getUserId()));
+            req.setAttribute("reviewCount", reviews.countFor(member.getUserId()));
+        } catch (ServiceException e) {
+            req.setAttribute("orderCount", 0);
+            req.setAttribute("reviewCount", 0);
+        }
+        Web.show(req, resp, "profile.jsp");
     }
 }

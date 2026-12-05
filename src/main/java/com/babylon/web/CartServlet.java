@@ -1,31 +1,34 @@
 package com.babylon.web;
 
+import com.babylon.model.CartItem;
 import com.babylon.model.User;
 import com.babylon.service.CartService;
 import com.babylon.service.ServiceException;
 
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.time.LocalDate;
 
-/** GET/POST /cart. Adding a book from the detail page lands here. */
+/**
+ * The cart is a panel on every page, so GET /cart opens it over the shelf and each
+ * POST goes back to the page the member was on.
+ */
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
 
     private final CartService carts = new CartService();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        showCart(req, resp);
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Web.flash(req, "openCart", Boolean.TRUE);
+        Web.redirect(req, resp, "/catalog");
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         User member = Web.member(req);
         String action = req.getParameter("action");
         try {
@@ -33,30 +36,38 @@ public class CartServlet extends HttpServlet {
                 carts.add(member.getUserId(), Web.positive(req.getParameter("bookId")),
                         Web.positive(req.getParameter("quantity")));
                 Web.flash(req, "notice", "Added to your cart.");
-            } else if ("update".equals(action)) {
-                carts.updateQuantity(member.getUserId(), Web.positive(req.getParameter("cartItemId")),
+                Web.flash(req, "toastAction", "cart");
+            } else if ("restore".equals(action)) {
+                carts.add(member.getUserId(), Web.positive(req.getParameter("bookId")),
                         Web.positive(req.getParameter("quantity")));
-                Web.flash(req, "notice", "Cart updated.");
+            } else if ("update".equals(action)) {
+                int cartItemId = Web.positive(req.getParameter("cartItemId"));
+                String quantity = req.getParameter("quantity");
+                if (quantity != null && "0".equals(quantity.trim())) {
+                    remove(req, member, cartItemId);
+                } else {
+                    carts.updateQuantity(member.getUserId(), cartItemId, Web.positive(quantity));
+                }
             } else if ("remove".equals(action)) {
-                carts.remove(member.getUserId(), Web.positive(req.getParameter("cartItemId")));
-                Web.flash(req, "notice", "Removed from your cart.");
+                remove(req, member, Web.positive(req.getParameter("cartItemId")));
             } else {
                 Web.flash(req, "error", "That cart action is not available.");
             }
         } catch (ServiceException e) {
             Web.flash(req, "error", e.getMessage());
         }
-        Web.redirect(req, resp, "/cart");
+        if ("cart".equals(req.getParameter("panel"))) {
+            Web.flash(req, "openCart", Boolean.TRUE);
+        }
+        Web.redirect(req, resp, Web.back(req, "/catalog"));
     }
 
-    private void showCart(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        try {
-            req.setAttribute("lines", carts.list(Web.member(req).getUserId()));
-            req.setAttribute("defaultArrival", LocalDate.now().plusDays(7).toString());
-            Web.show(req, resp, "cart.jsp");
-        } catch (ServiceException e) {
-            req.setAttribute("error", e.getMessage());
-            Web.show(req, resp, "cart.jsp");
-        }
+    /** Deletes the line and leaves what it held in the session, for the Undo button. */
+    private void remove(HttpServletRequest req, User member, int cartItemId) throws ServiceException {
+        CartItem removed = carts.remove(member.getUserId(), cartItemId);
+        Web.flash(req, "notice", "Removed from your cart.");
+        Web.flash(req, "toastAction", "undo");
+        Web.flash(req, "undoBookId", removed.getBookId());
+        Web.flash(req, "undoQuantity", removed.getQuantity());
     }
 }

@@ -118,7 +118,12 @@ public final class CartItemDao {
 
     public List<CartLine> findLinesByUser(Connection conn, int userId) throws SQLException {
         String sql = """
-                SELECT c.cart_item_id, c.book_id, c.user_id, c.quantity, b.title, i.price
+                SELECT c.cart_item_id, c.book_id, c.user_id, c.quantity, b.title, b.genre,
+                       i.price, i.inventory_quantity,
+                       (SELECT GROUP_CONCAT(a.author_name ORDER BY a.author_name SEPARATOR ', ')
+                          FROM BookAuthor ba
+                          JOIN Author a ON a.author_id = ba.author_id
+                         WHERE ba.book_id = b.book_id) AS authors
                 FROM CartItem c
                 JOIN Book b ON b.book_id = c.book_id
                 JOIN InventoryRecord i ON i.book_id = c.book_id
@@ -137,6 +142,9 @@ public final class CartItemDao {
                     line.setQuantity(rs.getInt("quantity"));
                     line.setTitle(rs.getString("title"));
                     line.setPrice(rs.getBigDecimal("price"));
+                    line.setGenre(rs.getString("genre"));
+                    line.setAuthors(rs.getString("authors"));
+                    line.setInventoryQuantity(rs.getInt("inventory_quantity"));
                     rows.add(line);
                 }
                 return rows;
