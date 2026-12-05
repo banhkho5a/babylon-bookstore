@@ -10,13 +10,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
-/** Sends guests to the login page. Login, register, health, CSS, and scripts stay public. */
+/** Guests can read the shelf and book pages. Everything else needs a login. */
 @WebFilter("/*")
 public class LoginFilter implements Filter {
 
-    private static final Set<String> OPEN = Set.of("/login", "/register", "/health");
+    private static final Set<String> OPEN = Set.of("/login", "/register", "/logout", "/health");
+
+    /** Open to guests for GET only. */
+    private static final Set<String> BROWSE = Set.of("/catalog", "/book");
 
     @Override
     public void doFilter(jakarta.servlet.ServletRequest request, jakarta.servlet.ServletResponse response,
@@ -24,15 +29,26 @@ public class LoginFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
         String path = req.getServletPath();
-        User member = Web.member(req);
-        if (member != null && (path.isEmpty() || "/".equals(path) || "/index.jsp".equals(path))) {
+        if (path.isEmpty() || "/".equals(path) || "/index.jsp".equals(path)) {
             resp.sendRedirect(req.getContextPath() + "/catalog");
             return;
         }
-        if (member != null || OPEN.contains(path) || path.startsWith("/css/") || path.startsWith("/js/")) {
+        boolean reading = "GET".equals(req.getMethod()) || "HEAD".equals(req.getMethod());
+        if (Web.member(req) != null || OPEN.contains(path) || (reading && BROWSE.contains(path))
+                || path.startsWith("/css/") || path.startsWith("/js/")) {
             chain.doFilter(request, response);
             return;
         }
-        resp.sendRedirect(req.getContextPath() + "/login");
+        resp.sendRedirect(req.getContextPath() + "/login?next="
+                + URLEncoder.encode(wanted(req, reading), StandardCharsets.UTF_8));
+    }
+
+    /** The page to return to after login. */
+    private static String wanted(HttpServletRequest req, boolean reading) {
+        if (!reading) {
+            return Web.back(req, "/catalog");
+        }
+        String query = req.getQueryString();
+        return req.getServletPath() + (query == null || query.isEmpty() ? "" : "?" + query);
     }
 }

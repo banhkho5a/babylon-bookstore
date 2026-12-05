@@ -1,11 +1,4 @@
-/*
- * Babylon storefront behaviour.
- *
- * Every page works as plain links and form posts. This script makes the same
- * requests in the background and swaps in the parts of the answer that changed,
- * so the cart, the quick look panel and the shelf search update without a jump
- * to the top of the page.
- */
+/* Updates the cart, quick look and shelf search without a full page load. */
 (function () {
   'use strict';
 
@@ -29,13 +22,9 @@
     return n + ' ' + (n === 1 ? word : many);
   }
 
-  // ---------------------------------------------------------------- swapping
+  // swapping
 
-  /*
-   * Replaces regions of this page with the same regions of a freshly rendered
-   * one. With no ids, every element marked data-swap is replaced. Returns false
-   * when the answer has none of them (a different page, such as the login form).
-   */
+  /* Replaces the data-swap regions with those of a fetched page. */
   function swapFrom(html, ids) {
     var next = new DOMParser().parseFromString(html, 'text/html');
     var active = doc.activeElement;
@@ -53,7 +42,7 @@
       if (!fresh) {
         return;
       }
-      // A panel that is already on screen should not slide in a second time.
+      // An open panel should not slide in again.
       if (!old.hidden && one('.panel', old)) {
         all('.slide', fresh).forEach(function (el) { el.classList.remove('slide'); });
       }
@@ -81,7 +70,7 @@
     return there.pathname === location.pathname && there.search === location.search;
   }
 
-  /* Loads a page in the background. options: ids, push, replace. */
+  /* Loads a page in the background. */
   function visit(url, options) {
     options = options || {};
     return fetch(url, { credentials: 'same-origin' })
@@ -104,7 +93,7 @@
       .catch(function () { location.assign(url); });
   }
 
-  /* Posts a form in the background and shows the page the server sends back. */
+  /* Posts a form in the background. */
   function send(form, submitter) {
     if (busy) {
       return;
@@ -131,7 +120,7 @@
       });
   }
 
-  // ---------------------------------------------------------------- panels
+  // panels
 
   function cartPanel() {
     return doc.getElementById('cart-panel');
@@ -160,7 +149,7 @@
       showCart();
       return;
     }
-    // The cart takes the place of the quick look, so close that first.
+    // Close the quick look first.
     var close = one('#quick-panel [data-close-quick]');
     visit(close.href, { replace: true }).then(showCart);
   }
@@ -177,7 +166,7 @@
     }
   }
 
-  // ---------------------------------------------------------------- small pieces
+  // small pieces
 
   function startToast() {
     clearTimeout(toastTimer);
@@ -188,7 +177,7 @@
     toastTimer = setTimeout(function () { toast.remove(); }, 5000);
   }
 
-  /* Quantity picker beside Add to cart. The cart itself is only changed on submit. */
+  /* Quantity picker beside Add to cart. */
   function stepBuy(button) {
     var form = button.closest('[data-buy]');
     var input = form.elements.quantity;
@@ -280,7 +269,7 @@
     showMeter();
   }
 
-  // ---------------------------------------------------------------- events
+  // events
 
   doc.addEventListener('click', function (event) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {

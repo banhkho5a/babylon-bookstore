@@ -17,10 +17,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * GET /health - proves all three tiers are wired up:
- * JSP (presentation) -> this servlet (application) -> MySQL via JDBC (data).
- */
+/** GET /health checks the MySQL connection through JDBC. */
 @WebServlet("/health")
 public class HealthServlet extends HttpServlet {
 

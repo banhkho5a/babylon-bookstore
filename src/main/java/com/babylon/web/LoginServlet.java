@@ -21,11 +21,10 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if (Web.member(req) != null) {
-            Web.redirect(req, resp, "/catalog");
+            Web.redirect(req, resp, Web.next(req));
             return;
         }
-        Web.loadWall(req);
-        Web.show(req, resp, "login.jsp");
+        show(req, resp);
     }
 
     @Override
@@ -34,12 +33,17 @@ public class LoginServlet extends HttpServlet {
         try {
             User user = accounts.login(email, req.getParameter("password"));
             Web.remember(req, user);
-            Web.redirect(req, resp, "/catalog");
+            Web.redirect(req, resp, Web.next(req));
         } catch (ServiceException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("email", email);
-            Web.loadWall(req);
-            Web.show(req, resp, "login.jsp");
+            show(req, resp);
         }
+    }
+
+    private static void show(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setAttribute("next", Web.next(req));
+        Web.loadWall(req);
+        Web.show(req, resp, "login.jsp");
     }
 }

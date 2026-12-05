@@ -1,5 +1,2 @@
-/**
- * Data access objects: one class per table/aggregate (BookDao, UserDao, OrderDao ...).
- * Plain JDBC only (PreparedStatement + ResultSet via com.babylon.db.Db). No ORM - course rule.
- */
+/** Data access objects. Plain JDBC, one class per table. */
 package com.babylon.dao;

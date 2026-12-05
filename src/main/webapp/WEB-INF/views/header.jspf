@@ -1,14 +1,29 @@
-<header class="site-header">
+<c:set var="guest" value="${empty sessionScope.member}" scope="request"/>
+<c:if test="${guest}">
+<c:url var="loginUrl" value="/login" scope="request"><c:param name="next" value="${here}"/></c:url>
+<c:url var="joinUrl" value="/register" scope="request"><c:param name="next" value="${here}"/></c:url>
+</c:if>
+<header class="site-header${guest ? ' for-guest' : ''}">
 <a class="brand" href="${ctx}/catalog" aria-label="Babylon, back to the shelf"><svg aria-hidden="true" width="30" height="26" viewBox="0 0 30 26" fill="#16663A"><rect x="10" y="0" width="10" height="6" rx="1"></rect><rect x="5" y="10" width="20" height="6" rx="1"></rect><rect x="0" y="20" width="30" height="6" rx="1"></rect></svg><span>Babylon</span></a>
 <nav class="site-nav" aria-label="Main">
 <a href="${ctx}/catalog" ${nav == 'shelf' ? 'aria-current="page"' : ''}>Shelf</a>
+<c:if test="${not guest}">
 <a href="${ctx}/orders" ${nav == 'orders' ? 'aria-current="page"' : ''}>Orders</a>
 <a href="${ctx}/reviews" ${nav == 'reviews' ? 'aria-current="page"' : ''}>Reviews</a>
+</c:if>
 </nav>
 <div class="header-tools">
+<c:choose>
+<c:when test="${guest}">
+<a class="btn-s" href="<c:out value='${loginUrl}'/>">Log in</a>
+<a class="btn btn-head" href="<c:out value='${joinUrl}'/>">Create account</a>
+</c:when>
+<c:otherwise>
 <a id="cart-button" data-swap class="cart-btn" href="${ctx}/cart" data-open-cart aria-label="${cartCount > 0 ? 'Cart, '.concat(fmt.plural(cartCount, 'copy', 'copies')) : 'Cart, empty'}"><t:icon name="bag"/>
 <c:if test="${cartCount > 0}"><span class="cart-count">${cartCount}</span></c:if>
 </a>
 <a class="avatar" href="${ctx}/profile" aria-label="Your profile"><c:out value="${fmt.initials(sessionScope.member)}"/></a>
+</c:otherwise>
+</c:choose>
 </div>
 </header>

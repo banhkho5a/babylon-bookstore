@@ -1,5 +1,2 @@
-/**
- * Presentation-tier controllers: servlets that read request parameters, call a service,
- * and forward to a JSP under /WEB-INF/views/.
- */
+/** Servlets: read the request, call a service, forward to a JSP. */
 package com.babylon.web;

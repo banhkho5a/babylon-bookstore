@@ -18,6 +18,7 @@ public class LogoutServlet extends HttpServlet {
         if (session != null) {
             session.invalidate();
         }
-        Web.redirect(req, resp, "/login");
+        Web.flash(req, "notice", "You are logged out.");
+        Web.redirect(req, resp, "/catalog");
     }
 }

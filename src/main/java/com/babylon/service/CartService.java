@@ -78,7 +78,7 @@ public final class CartService {
         }
     }
 
-    /** Removes one cart line and returns what it held, so the page can offer to put it back. */
+    /** Removes one cart line and returns it. */
     public CartItem remove(int userId, int cartItemId) throws ServiceException {
         try (Connection conn = Db.getConnection()) {
             CartItem item = carts.findById(conn, cartItemId);

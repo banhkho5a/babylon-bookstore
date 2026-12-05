@@ -16,11 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * GET /catalog is the shelf. q searches title, author, and genre together, genre
- * narrows the result to one genre, sort orders it, and quick opens one book in the
- * side panel. A blank search lists every book.
- */
+/** GET /catalog is the shelf: search (q), genre filter, sort, and quick look. */
 @WebServlet("/catalog")
 public class CatalogServlet extends HttpServlet {
 

@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** GET /book shows one title. POST writes, edits, or deletes that member's review. */
+/** GET /book shows one title. POST writes, edits, or deletes a review. */
 @WebServlet("/book")
 public class BookServlet extends HttpServlet {
 
@@ -75,7 +75,7 @@ public class BookServlet extends HttpServlet {
             }
             Web.redirect(req, resp, page + "#reviews");
         } catch (ServiceException e) {
-            // Back to the open form with what was typed, so nothing has to be entered twice.
+            // Reopen the form with what was typed.
             Web.flash(req, "reviewError", e.getMessage());
             Web.flash(req, "draftRating", Math.max(rating, 0));
             Web.flash(req, "draftText", bodyText == null ? "" : bodyText);
@@ -90,14 +90,14 @@ public class BookServlet extends HttpServlet {
         req.setAttribute("reviews", posted);
         Review own = null;
         for (Review review : posted) {
-            if (review.getUserId() == member.getUserId()) {
+            if (member != null && review.getUserId() == member.getUserId()) {
                 own = review;
                 break;
             }
         }
         req.setAttribute("ownReview", own);
         boolean waiting = false;
-        if (own == null) {
+        if (member != null && own == null) {
             for (Book book : reviews.booksAwaitingReview(member.getUserId())) {
                 if (book.getBookId() == bookId) {
                     waiting = true;
@@ -108,7 +108,6 @@ public class BookServlet extends HttpServlet {
         req.setAttribute("canReview", waiting);
         req.setAttribute("editing", own != null && req.getParameter("edit") != null);
 
-        // The form opens on the rating picked on the Reviews page, else on the saved review.
         int picked = Web.positive(req.getParameter("rating"));
         int draftRating = picked >= 1 && picked <= 5 ? picked : (own == null ? 0 : own.getRating());
         req.setAttribute("startRating", draftRating);

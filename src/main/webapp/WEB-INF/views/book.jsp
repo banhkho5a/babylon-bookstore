@@ -46,7 +46,10 @@
 </div>
 
 <div class="review-list">
-<c:if test="${not canReview and empty ownReview}">
+<c:if test="${guest}">
+<div class="dashed"><a class="link-btn" href="<c:out value='${loginUrl}'/>">Log in</a> to review a book you have received.</div>
+</c:if>
+<c:if test="${not guest and not canReview and empty ownReview}">
 <div class="dashed">You can review a book after it has been delivered.</div>
 </c:if>
 
@@ -84,7 +87,7 @@
 </c:if>
 
 <c:forEach var="review" items="${reviews}">
-<c:set var="own" value="${review.userId == sessionScope.member.userId}"/>
+<c:set var="own" value="${not guest and review.userId == sessionScope.member.userId}"/>
 <article class="review${own ? ' own' : ''}">
 <div class="top">
 <t:stars filled="${review.rating}" label="${review.rating} out of 5"/>

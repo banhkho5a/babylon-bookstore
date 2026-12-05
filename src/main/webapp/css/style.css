@@ -113,6 +113,7 @@ form { margin: 0; }
 }
 .btn:hover { color: #FFFFFF; }
 .btn-tall { min-height: 54px; }
+.btn-head { min-height: 44px; padding: 0 16px; font-size: 14px; }
 .btn-xl { min-height: 58px; font-size: 18px; }
 .btn-2 {
   gap: 8px;
@@ -201,6 +202,7 @@ form { margin: 0; }
   border-radius: 50%;
   background: var(--green);
   color: #FFFFFF;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -311,6 +313,11 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 1.5; }
 }
 .site-nav a[aria-current] { background: var(--raised); color: var(--green); }
 .header-tools { position: absolute; top: 10px; right: var(--gutter); display: flex; align-items: center; gap: 8px; }
+.site-header.for-guest { padding-right: calc(var(--gutter) + 236px); }
+@media (max-width: 520px) {
+  .site-header.for-guest { padding-right: calc(var(--gutter) + 84px); }
+  .site-header.for-guest .btn-head { display: none; }
+}
 .cart-btn {
   display: flex;
   align-items: center;
@@ -392,8 +399,7 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 1.5; }
 .star { fill: var(--line-dim); }
 .star.on { fill: var(--green); }
 
-/* Rating picker: five radios drawn as stars. Row is reversed so "this one and
-   every one after it" in the markup reads as "this one and every one before it". */
+/* Rating picker: reversed row, so hover fills the stars before it. */
 .star-pick { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
 .star-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .star-pick label { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; }

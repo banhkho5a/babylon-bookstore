@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/** An order, its payment, and its lines. Built by the service, not stored as one table. */
+/** An order with its payment and lines. */
 public class OrderHistory {
 
     private Order order;

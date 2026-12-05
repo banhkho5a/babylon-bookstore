@@ -3,10 +3,7 @@ package com.babylon.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * A book as the catalog shows it: the Book row plus the current price,
- * stock, and author names. Not its own table.
- */
+/** A book with its price, stock, and author names. Not its own table. */
 public class CatalogBook {
 
     private int bookId;

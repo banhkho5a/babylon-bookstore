@@ -21,11 +21,10 @@ public class RegisterServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if (Web.member(req) != null) {
-            Web.redirect(req, resp, "/catalog");
+            Web.redirect(req, resp, Web.next(req));
             return;
         }
-        Web.loadWall(req);
-        Web.show(req, resp, "register.jsp");
+        show(req, resp);
     }
 
     @Override
@@ -39,20 +38,24 @@ public class RegisterServlet extends HttpServlet {
         keep(req, firstName, lastName, address, email);
         if (password == null || !password.equals(confirm)) {
             req.setAttribute("error", "The two passwords do not match.");
-            Web.loadWall(req);
-            Web.show(req, resp, "register.jsp");
+            show(req, resp);
             return;
         }
         try {
             User user = accounts.register(firstName, lastName, address, email, password);
             Web.remember(req, user);
             Web.flash(req, "notice", "Welcome to Babylon, " + user.getFirstName() + ".");
-            Web.redirect(req, resp, "/catalog");
+            Web.redirect(req, resp, Web.next(req));
         } catch (ServiceException e) {
             req.setAttribute("error", e.getMessage());
-            Web.loadWall(req);
-            Web.show(req, resp, "register.jsp");
+            show(req, resp);
         }
+    }
+
+    private static void show(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setAttribute("next", Web.next(req));
+        Web.loadWall(req);
+        Web.show(req, resp, "register.jsp");
     }
 
     private static void keep(HttpServletRequest req, String firstName, String lastName, String address, String email) {

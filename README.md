@@ -2,7 +2,7 @@
 
 CS 157A (Fall 2026, Sec 06) final project. Sashvatha Anandh, An Hoang, Justin Lai.
 
-A members-only web bookstore. It uses a three-tier architecture:
+A web bookstore. Anyone can browse the books and read reviews. Buying, tracking orders and writing reviews need a member account. It uses a three-tier architecture:
 
 | Tier | Technology | Where in this repo |
 |---|---|---|
@@ -46,7 +46,7 @@ mvn clean package cargo:run
 
 Then open:
 
-- http://localhost:8080/babylon/ (home page)
+- http://localhost:8080/babylon/ (the shelf, open to everyone)
 - http://localhost:8080/babylon/health (shows the MySQL version, the database name and its tables, read through JDBC)
 
 Stop the server with `Ctrl+C`. After you change code, run the same command again.
@@ -54,6 +54,24 @@ Stop the server with `Ctrl+C`. After you change code, run the same command again
 ### Running on a Tomcat you installed yourself (optional)
 
 `mvn clean package` produces `target/babylon.war`. Copy it into Tomcat's `webapps/` folder. Use Tomcat **10.1** or later; Tomcat 9 uses the old `javax.*` packages and won't run this app.
+
+## Who can open what
+
+Guests can browse. A login is needed only for what belongs to one member.
+
+| Page | URL | Guest | Member |
+|---|---|---|---|
+| Shelf: search, genre filter, sort, quick look | `/catalog` | yes | yes |
+| Book page with its reviews | `/book?id=N` | read only | read, add to cart, review |
+| Log in, register | `/login`, `/register` | yes | sent on to the shelf |
+| Cart and checkout | `/cart`, `/checkout` | login first | yes |
+| Orders: track, cancel before shipping | `/orders` | login first | yes |
+| Reviews: write, edit, delete (delivered books only) | `/reviews` | login first | yes |
+| Profile | `/profile` | login first | yes |
+
+A guest who asks for a member page, or presses an add-to-cart button, goes to the login page and comes back to the same page after logging in or registering. `LoginFilter` enforces this for every request, so a guest cannot post to the cart, order or review servlets directly.
+
+Every seeded member in `db/02_seed.sql` has the password `bookstore1`. For example, log in as `ava.nguyen@example.com`.
 
 ## Project layout
 
@@ -69,7 +87,7 @@ src/main/java/com/babylon/
 src/main/resources/
   db.properties.example          template for your local DB login
 src/main/webapp/
-  index.jsp                      landing page
+  index.jsp                      fallback landing page (the filter sends / to the shelf)
   WEB-INF/web.xml                app config
   WEB-INF/views/*.jsp            pages rendered by servlets (not directly reachable)
   css/style.css
