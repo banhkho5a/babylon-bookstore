@@ -12,10 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/**
- * The cart is a panel on every page, so GET /cart opens it over the shelf and each
- * POST goes back to the page the member was on.
- */
+/** GET /cart opens the cart panel. POST changes the cart and returns to the same page. */
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
 
@@ -62,7 +59,7 @@ public class CartServlet extends HttpServlet {
         Web.redirect(req, resp, Web.back(req, "/catalog"));
     }
 
-    /** Deletes the line and leaves what it held in the session, for the Undo button. */
+    /** Keeps the removed line in the session for Undo. */
     private void remove(HttpServletRequest req, User member, int cartItemId) throws ServiceException {
         CartItem removed = carts.remove(member.getUserId(), cartItemId);
         Web.flash(req, "notice", "Removed from your cart.");

@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
-/** GET /reviews lists delivered books still waiting for a review, then the member's own reviews. */
+/** GET /reviews lists books waiting for a review and the member's reviews. */
 @WebServlet("/reviews")
 public class ReviewServlet extends HttpServlet {
 

@@ -1,5 +1,2 @@
-/**
- * Business logic that sits between servlets and DAOs (e.g. placing an order:
- * check stock, insert Order + OrderItems + Payment in one transaction).
- */
+/** Business logic and transactions between servlets and DAOs. */
 package com.babylon.service;

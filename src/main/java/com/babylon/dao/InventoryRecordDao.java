@@ -52,10 +52,7 @@ public final class InventoryRecordDao {
         }
     }
 
-    /**
-     * Adds {@code delta} to the on-hand count. A negative delta will not drive
-     * the count below zero. Returns false when that book has no row or not enough stock.
-     */
+    /** Adds delta to the stock. Returns false when there is not enough stock. */
     public boolean addQuantity(Connection conn, int bookId, int delta) throws SQLException {
         String sql = """
                 UPDATE InventoryRecord

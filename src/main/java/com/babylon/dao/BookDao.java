@@ -129,10 +129,7 @@ public final class BookDao {
         }
     }
 
-    /**
-     * One search box over title, author, and genre. A blank term lists every book.
-     * The sort key is matched against a fixed list, so no request text reaches ORDER BY.
-     */
+    /** Searches title, author, and genre. The sort comes from a fixed list. */
     public List<CatalogBook> searchCatalog(Connection conn, String term, String sort) throws SQLException {
         String sql = CATALOG_SELECT + """
                  WHERE ? = ''

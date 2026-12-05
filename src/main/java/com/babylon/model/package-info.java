@@ -1,4 +1,2 @@
-/**
- * Plain Java objects that mirror table rows (Book, Author, User, Order ...).
- */
+/** Plain Java objects for table rows. */
 package com.babylon.model;

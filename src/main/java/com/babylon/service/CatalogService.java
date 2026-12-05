@@ -30,7 +30,6 @@ public final class CatalogService {
         return Connections.query(conn -> books.searchByGenre(conn, query));
     }
 
-    /** The shelf: one term matched against title, author, and genre. Blank lists everything. */
     public List<CatalogBook> shelf(String term, String sort) throws ServiceException {
         String query = term == null ? "" : term.trim();
         return Connections.query(conn -> books.searchCatalog(conn, query, sort));

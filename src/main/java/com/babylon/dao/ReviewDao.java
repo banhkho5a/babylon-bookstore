@@ -162,7 +162,7 @@ public final class ReviewDao {
         }
     }
 
-    /** Delivered books this member has not reviewed, with the latest delivery date of each. */
+    /** Delivered books this member has not reviewed. */
     public List<AwaitingReview> findAwaitingByUser(Connection conn, int userId) throws SQLException {
         String sql = """
                 SELECT b.book_id, b.title, b.genre, MAX(o.arrival_date) AS delivered_date,

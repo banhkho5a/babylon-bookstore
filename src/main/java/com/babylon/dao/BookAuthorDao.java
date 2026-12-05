@@ -9,10 +9,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * JDBC access to the BookAuthor table.
- * The table has no non-key columns, so a change of author is a delete plus an insert.
- */
+/** JDBC access to the BookAuthor table. */
 public final class BookAuthorDao {
 
     public void insert(Connection conn, BookAuthor link) throws SQLException {

@@ -7,21 +7,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Single place that opens JDBC connections to MySQL.
- *
- * Settings are read in this order (first one found wins, per key):
- *   1. environment variables  BABYLON_DB_URL, BABYLON_DB_USER, BABYLON_DB_PASSWORD
- *   2. src/main/resources/db.properties  (git-ignored; copy db.properties.example)
- *
- * Usage in a DAO (always try-with-resources so the connection is closed):
- *
- *   try (Connection conn = Db.getConnection();
- *        PreparedStatement ps = conn.prepareStatement("SELECT ... WHERE id = ?")) {
- *       ps.setInt(1, id);
- *       try (ResultSet rs = ps.executeQuery()) { ... }
- *   }
- */
+/** Opens JDBC connections to MySQL. Settings come from env variables or db.properties. */
 public final class Db {
 
     private static final String DRIVER = "com.mysql.cj.jdbc.Driver";
@@ -48,7 +34,7 @@ public final class Db {
         PASSWORD = pick("BABYLON_DB_PASSWORD", file.getProperty("db.password"), null);
 
         try {
-            // Explicit load: inside Tomcat the driver in WEB-INF/lib is not always auto-registered.
+            // Tomcat does not always register the driver by itself.
             Class.forName(DRIVER);
         } catch (ClassNotFoundException e) {
             throw new ExceptionInInitializerError("MySQL JDBC driver not on classpath: " + DRIVER);

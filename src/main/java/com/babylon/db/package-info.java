@@ -1,4 +1,2 @@
-/**
- * JDBC connection setup shared by every DAO.
- */
+/** JDBC connection setup. */
 package com.babylon.db;

@@ -109,7 +109,6 @@ public class OrderServlet extends HttpServlet {
         }
     }
 
-    /** The checkout page shows the message beside the button and keeps what was chosen. */
     private static void backToCheckout(HttpServletRequest req, HttpServletResponse resp, String message,
                                        String method, String arrivalDate) throws IOException {
         Web.flash(req, "checkoutError", message);

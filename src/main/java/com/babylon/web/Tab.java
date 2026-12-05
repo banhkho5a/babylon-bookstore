@@ -1,6 +1,6 @@
 package com.babylon.web;
 
-/** One filter pill with its count: a genre on the shelf or a status on the orders page. */
+/** One filter pill with its count. */
 public final class Tab {
 
     private final String label;

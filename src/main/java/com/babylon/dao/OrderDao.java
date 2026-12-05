@@ -71,7 +71,7 @@ public final class OrderDao {
         }
     }
 
-    /** Returns 1 when a Placed order was marked En route. The expected arrival date stays. */
+    /** Returns 1 when a Placed order was marked En route. */
     public int markEnRoute(Connection conn, int orderId) throws SQLException {
         String sql = "UPDATE Orders SET status = ? WHERE order_id = ? AND status = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -82,7 +82,7 @@ public final class OrderDao {
         }
     }
 
-    /** Returns 1 when an En route order was marked Delivered and the arrival date replaced. */
+    /** Returns 1 when an En route order was marked Delivered. */
     public int markDelivered(Connection conn, int orderId, java.time.LocalDate actualArrival) throws SQLException {
         String sql = """
                 UPDATE Orders

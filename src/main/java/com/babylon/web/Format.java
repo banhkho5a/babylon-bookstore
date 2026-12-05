@@ -42,7 +42,7 @@ public final class Format {
         return rating == null ? 0 : rating.setScale(0, RoundingMode.HALF_UP).intValue();
     }
 
-    /** "Science Fiction" becomes "science-fiction", the suffix of a cover colour class. */
+    /** "Science Fiction" becomes "science-fiction". */
     public String slug(String genre) {
         return genre == null ? "" : genre.trim().toLowerCase(Locale.US).replaceAll("[^a-z0-9]+", "-");
     }
