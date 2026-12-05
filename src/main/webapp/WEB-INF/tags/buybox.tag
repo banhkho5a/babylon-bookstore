@@ -10,7 +10,11 @@
 <c:when test="${book.inventoryQuantity <= 5}"><div class="stock low">Only ${book.inventoryQuantity} left</div></c:when>
 <c:otherwise><div class="stock">${book.inventoryQuantity} in stock</div></c:otherwise>
 </c:choose>
-<c:if test="${room > 0}">
+<c:if test="${room > 0 and guest}">
+<a class="btn" href="<c:out value='${loginUrl}'/>"><t:icon name="bag"/><span>Log in to buy · ${fmt.money(book.price)}</span></a>
+<div class="note-quiet">New here? <a class="link-btn" href="<c:out value='${joinUrl}'/>">Create an account</a> and come straight back.</div>
+</c:if>
+<c:if test="${room > 0 and not guest}">
 <form class="buy-row" method="post" action="${pageContext.request.contextPath}/cart" data-live data-buy data-price="${book.price}" data-max="${room}">
 <input type="hidden" name="action" value="add">
 <input type="hidden" name="bookId" value="${book.bookId}">

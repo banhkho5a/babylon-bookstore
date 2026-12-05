@@ -18,11 +18,13 @@
 </div>
 <div class="guest-fade">
 <div class="guest-brand"><svg aria-hidden="true" width="60" height="52" viewBox="0 0 30 26" fill="#16663A"><rect x="10" y="0" width="10" height="6" rx="1"></rect><rect x="5" y="10" width="20" height="6" rx="1"></rect><rect x="0" y="20" width="30" height="6" rx="1"></rect></svg><span>Babylon</span></div>
-<p><c:out value="A members-only bookshop.${empty titleCount ? '' : ' '.concat(titleCount).concat(' titles across ').concat(genreCount).concat(' genres.')}"/></p>
+<p><c:out value="Browse the whole shelf. Log in to buy.${empty titleCount ? '' : ' '.concat(titleCount).concat(' titles across ').concat(genreCount).concat(' genres.')}"/></p>
 </div>
 </div>
 <main class="guest-main">
+<c:url var="otherUrl" value="/login"><c:param name="next" value="${next}"/></c:url>
 <form class="guest-form wide" method="post" action="${ctx}/register">
+<input type="hidden" name="next" value="<c:out value='${next}'/>">
 <div class="head">
 <div class="label">Join the shelf</div>
 <h1 class="h1 h1-form">Create your account.</h1>
@@ -63,7 +65,8 @@
 <div class="hint-bad" data-confirm-bad hidden>The two passwords do not match yet</div>
 </div>
 <button type="submit" class="btn btn-tall">Create account <t:icon name="right"/></button>
-<div class="guest-switch"><span>Already a member?</span><a class="link-btn" href="${ctx}/login">Log in</a></div>
+<div class="guest-switch"><span>Already a member?</span><a class="link-btn" href="<c:out value='${otherUrl}'/>">Log in</a></div>
+<div class="guest-switch"><span>Just looking?</span><a class="link-btn" href="${ctx}/catalog">Browse the shelf</a></div>
 </form>
 </main>
 </div>

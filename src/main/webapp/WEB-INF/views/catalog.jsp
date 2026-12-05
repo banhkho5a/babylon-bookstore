@@ -20,7 +20,7 @@
 <c:set var="filtered" value="${not empty q or not empty genre}"/>
 <div class="page-head">
 <div class="label">The shelf</div>
-<h1 class="h1">What next, <c:out value="${sessionScope.member.firstName}"/>?</h1>
+<h1 class="h1"><c:out value="${guest ? 'What next?' : 'What next, '.concat(sessionScope.member.firstName).concat('?')}"/></h1>
 </div>
 <form class="shelf-tools" method="get" action="${ctx}/catalog" role="search" data-shelf-form>
 <input type="hidden" name="genre" value="<c:out value='${genre}'/>">
@@ -87,6 +87,9 @@
 </div>
 <c:choose>
 <c:when test="${not empty held}"><t:cartstep line="${held}"/></c:when>
+<c:when test="${book.inventoryQuantity > 0 and guest}">
+<a class="add-btn" href="<c:out value='${loginUrl}'/>" aria-label="Log in to add to cart: <c:out value='${book.title}'/>"><t:icon name="plus"/></a>
+</c:when>
 <c:when test="${book.inventoryQuantity > 0}">
 <form method="post" action="${ctx}/cart" data-live>
 <input type="hidden" name="action" value="add">

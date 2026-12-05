@@ -1,3 +1,4 @@
+<c:if test="${not empty sessionScope.member}">
 <div id="cart-panel" data-swap class="overlay" ${openCart ? '' : 'hidden'}>
 <a class="scrim" href="${ctx}<c:out value='${here}'/>" data-close-panel tabindex="-1" aria-label="Close cart"></a>
 <aside class="panel" aria-label="Your cart">
@@ -49,6 +50,7 @@
 </c:choose>
 </aside>
 </div>
+</c:if>
 
 <div id="toast" data-swap class="toast-dock">
 <c:set var="toastText" value="${not empty notice ? notice : error}"/>
