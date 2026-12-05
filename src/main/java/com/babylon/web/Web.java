@@ -72,9 +72,13 @@ public final class Web {
     }
 
     private static String inside(String path, String fallback) {
-        if (path == null || !path.startsWith("/") || path.startsWith("//")
-                || path.contains("\\") || path.contains("\r") || path.contains("\n")) {
+        if (path == null || !path.startsWith("/") || path.startsWith("//") || path.contains("\\")) {
             return fallback;
+        }
+        for (int i = 0; i < path.length(); i++) {
+            if (Character.isISOControl(path.charAt(i))) {
+                return fallback;
+            }
         }
         return path;
     }
