@@ -25,7 +25,7 @@ public final class Web {
 
     static final String MEMBER = "member";
 
-    /** Values a redirect leaves in the session for the next page to show once. */
+    /** Session values shown once on the next page. */
     private static final String[] FLASH = {
         "notice", "error", "openCart", "toastAction", "undoBookId", "undoQuantity", "placedOrderId",
         "reviewError", "draftRating", "draftText", "checkoutError", "arrivalDate", "paymentMethod"
@@ -61,17 +61,22 @@ public final class Web {
         resp.sendRedirect(req.getContextPath() + path);
     }
 
-    /**
-     * The page a form asked to return to, or the fallback. Only a path inside this
-     * application is accepted, so a request cannot send the member to another site.
-     */
+    /** The page a form asked to return to. Only paths inside this app are accepted. */
     static String back(HttpServletRequest req, String fallback) {
-        String back = req.getParameter("back");
-        if (back == null || !back.startsWith("/") || back.startsWith("//")
-                || back.contains("\\") || back.contains("\r") || back.contains("\n")) {
+        return inside(req.getParameter("back"), fallback);
+    }
+
+    /** The page to open after login or registration. */
+    static String next(HttpServletRequest req) {
+        return inside(req.getParameter("next"), "/catalog");
+    }
+
+    private static String inside(String path, String fallback) {
+        if (path == null || !path.startsWith("/") || path.startsWith("//")
+                || path.contains("\\") || path.contains("\r") || path.contains("\n")) {
             return fallback;
         }
-        return back;
+        return path;
     }
 
     static void show(HttpServletRequest req, HttpServletResponse resp, String view)
@@ -114,14 +119,13 @@ public final class Web {
         }
     }
 
-    /** The current page as a path inside the application, with its query string. */
     private static String here(HttpServletRequest req) {
         String query = req.getQueryString();
         boolean get = "GET".equals(req.getMethod());
         return req.getServletPath() + (get && query != null && !query.isEmpty() ? "?" + query : "");
     }
 
-    /** The header badge and the cart panel are on every member page, so every page gets the cart. */
+    /** The cart panel is on every member page. */
     private static void loadCart(HttpServletRequest req, User member) {
         List<CartLine> lines;
         try {
