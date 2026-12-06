@@ -35,15 +35,21 @@ public class SqlTests {
     private static int passed;
     private static int failed;
 
-    public static void main(String[] args) throws Exception {
+    /** Opens babylon_sql_test and loads the schema and seed. Used by DaoTests too. */
+    static Connection openSeededDatabase() throws Exception {
         Class.forName("com.mysql.cj.jdbc.Driver");
+        conn = open(login(repoRoot()));
+        prepareDatabase();
         Path root = repoRoot();
-        conn = open(login(root));
-        try {
-            prepareDatabase();
-            runScript(root.resolve("db/01_schema.sql"));
-            runScript(root.resolve("db/02_seed.sql"));
+        runScript(root.resolve("db/01_schema.sql"));
+        runScript(root.resolve("db/02_seed.sql"));
+        return conn;
+    }
 
+    public static void main(String[] args) throws Exception {
+        conn = openSeededDatabase();
+        Path root = repoRoot();
+        try {
             Map<String, Integer> rowsBefore = new LinkedHashMap<>();
             for (String table : tableNames()) {
                 int rows = count(quote(table));
@@ -55,43 +61,29 @@ public class SqlTests {
             String hash = queryString("SELECT password_hash FROM `User` WHERE user_id = 1");
             check("Ava's password is bookstore1", BCrypt.checkpw("bookstore1", hash));
 
-            expectReject("duplicate email is rejected",
-                    "INSERT INTO `User` (first_name, last_name, address, email_address, password_hash) "
-                            + "VALUES ('Ann', 'Lee', '1 Main St', 'ava.nguyen@example.com', '"
-                            + PASSWORD_HASH + "')");
-            expectReject("second review of the same book is rejected",
-                    "INSERT INTO Review (book_id, user_id, rating, body_text, post_date) "
-                            + "VALUES (6, 1, 4, 'Again.', '2026-11-16')");
+            expectReject("duplicate email is rejected", "INSERT INTO `User` (first_name, last_name, address, email_address, password_hash) " + "VALUES ('Ann', 'Lee', '1 Main St', 'ava.nguyen@example.com', '" + PASSWORD_HASH + "')");
 
-            int orchard = queryInt(
-                    "SELECT COUNT(*) FROM Book WHERE title LIKE CONCAT('%', ?, '%')",
-                    "Orchard");
+            expectReject("second review of the same book is rejected", "INSERT INTO Review (book_id, user_id, rating, body_text, post_date) " + "VALUES (6, 1, 4, 'Again.', '2026-11-16')");
+
+            expectReject("a rating of 0 is rejected", "INSERT INTO Review (book_id, user_id, rating, body_text, post_date) " + "VALUES (6, 2, 0, 'Nope.', '2026-11-16')");
+
+            expectReject("arrival before the order date is rejected", "INSERT INTO Orders (user_id, order_date, arrival_date, status) " + "VALUES (1, '2026-11-01', '2026-10-31', 'Placed')");
+
+            expectReject("a second cart row for the same book is rejected", "INSERT INTO CartItem (book_id, user_id, quantity) " + "VALUES (6, 1, 1)");
+
+            expectReject("second review is rejected after entire queries file passes", root.resolve("db/03_queries.sql"));
+
+            int orchard = queryInt("SELECT COUNT(*) FROM Book WHERE title LIKE CONCAT('%', ?, '%')", "Orchard");
             check("search for Orchard finds 2 books", orchard == 2);
-
-            // db/03_queries.sql tries to insert another review of book 6 by user 1.
-            // Ava already has that review, so the script stops before ROLLBACK.
-            try {
-                runScript(root.resolve("db/03_queries.sql"));
-                check("03_queries.sql runs to the end", true);
-            } catch (SQLException e) {
-                try {
-                    Statement rollback = conn.createStatement();
-                    rollback.execute("ROLLBACK");
-                    rollback.close();
-                } catch (SQLException ignored) {
-                }
-                check("03_queries.sql runs to the end", false);
-                System.out.println("      " + e.getMessage());
-            }
 
             for (String table : rowsBefore.keySet()) {
                 int rows = count(quote(table));
-                check(table + " still has " + rowsBefore.get(table) + " rows",
-                        rows == rowsBefore.get(table));
+                check(table + " still has " + rowsBefore.get(table) + " rows", rows == rowsBefore.get(table));
             }
             String status = queryString("SELECT status FROM Orders WHERE order_id = 1");
             check("order 1 is still Placed", status.equals("Placed"));
-        } finally {
+        }
+        finally {
             conn.close();
         }
 
@@ -106,9 +98,9 @@ public class SqlTests {
     private static void prepareDatabase() throws SQLException {
         Statement st = conn.createStatement();
         try {
-            st.executeUpdate("CREATE DATABASE IF NOT EXISTS " + DATABASE
-                    + " CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci");
-        } catch (SQLException e) {
+            st.executeUpdate("CREATE DATABASE IF NOT EXISTS " + DATABASE + " CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci");
+        }
+        catch (SQLException e) {
             throw new SQLException("Could not create " + DATABASE + ". " + e.getMessage(), e);
         }
         st.execute("USE " + DATABASE);
@@ -141,9 +133,11 @@ public class SqlTests {
                         break;
                     }
                 }
-            } catch (SQLException e) {
+            }
+            catch (SQLException e) {
                 throw new SQLException(path.getFileName() + " failed: " + e.getMessage(), e);
-            } finally {
+            }
+            finally {
                 st.close();
             }
         }
@@ -160,10 +154,12 @@ public class SqlTests {
                 current.append(c);
                 if (c == '\\' && i + 1 < script.length()) {
                     current.append(script.charAt(++i));
-                } else if (c == '\'') {
+                }
+                else if (c == '\'') {
                     if (i + 1 < script.length() && script.charAt(i + 1) == '\'') {
                         current.append(script.charAt(++i));
-                    } else {
+                    }
+                    else {
                         inString = false;
                     }
                 }
@@ -172,14 +168,17 @@ public class SqlTests {
             if (c == '\'') {
                 inString = true;
                 current.append(c);
-            } else if (c == '-' && i + 1 < script.length() && script.charAt(i + 1) == '-') {
+            }
+            else if (c == '-' && i + 1 < script.length() && script.charAt(i + 1) == '-') {
                 while (i < script.length() && script.charAt(i) != '\n') {
                     i++;
                 }
-            } else if (c == ';') {
+            }
+            else if (c == ';') {
                 list.add(current.toString());
                 current.setLength(0);
-            } else {
+            }
+            else {
                 current.append(c);
             }
         }
@@ -194,19 +193,31 @@ public class SqlTests {
         try {
             st.executeUpdate(sql);
             check(name, false);
-        } catch (SQLException e) {
+        }
+        catch (SQLException e) {
             check(name, true);
-        } finally {
+        }
+        finally {
             st.close();
+        }
+    }
+
+    private static void expectReject(String name, Path script) throws Exception {
+        try {
+            runScript(script);
+            check(name, false);
+        }
+        catch (SQLException e) {
+            Statement rollback = conn.createStatement();
+            rollback.execute("ROLLBACK");
+            rollback.close();
+            check(name, true);
         }
     }
 
     private static List<String> tableNames() throws SQLException {
         List<String> names = new ArrayList<>();
-        PreparedStatement ps = conn.prepareStatement(
-                "SELECT TABLE_NAME FROM information_schema.TABLES "
-                        + "WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' "
-                        + "ORDER BY TABLE_NAME");
+        PreparedStatement ps = conn.prepareStatement("SELECT TABLE_NAME FROM information_schema.TABLES " + "WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' " + "ORDER BY TABLE_NAME");
         ps.setString(1, DATABASE);
         ResultSet rs = ps.executeQuery();
         while (rs.next()) {
@@ -219,9 +230,7 @@ public class SqlTests {
 
     private static int nullCount(String table) throws SQLException {
         List<String> columns = new ArrayList<>();
-        PreparedStatement ps = conn.prepareStatement(
-                "SELECT COLUMN_NAME FROM information_schema.COLUMNS "
-                        + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?");
+        PreparedStatement ps = conn.prepareStatement("SELECT COLUMN_NAME FROM information_schema.COLUMNS " + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?");
         ps.setString(1, DATABASE);
         ps.setString(2, table);
         ResultSet rs = ps.executeQuery();
@@ -233,8 +242,7 @@ public class SqlTests {
 
         int nulls = 0;
         for (String column : columns) {
-            nulls += queryInt("SELECT COUNT(*) FROM " + quote(table)
-                    + " WHERE " + quote(column) + " IS NULL");
+            nulls += queryInt("SELECT COUNT(*) FROM " + quote(table) + " WHERE " + quote(column) + " IS NULL");
         }
         return nulls;
     }
@@ -276,7 +284,8 @@ public class SqlTests {
         if (condition) {
             passed++;
             System.out.println("PASS  " + name);
-        } else {
+        }
+        else {
             failed++;
             System.out.println("FAIL  " + name);
         }
@@ -322,8 +331,7 @@ public class SqlTests {
 
     private static Connection open(Properties login) throws SQLException {
         String host = login.getProperty("db.host", "localhost");
-        String url = "jdbc:mysql://" + host + ":3306/"
-                + "?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true";
+        String url = "jdbc:mysql://" + host + ":3306/" + "?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true";
         return DriverManager.getConnection(url, login.getProperty("db.user"), login.getProperty("db.password"));
     }
 }
