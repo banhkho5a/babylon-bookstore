@@ -79,7 +79,7 @@ public class SqlTests {
                 Statement rollback = conn.createStatement();
                 rollback.execute("ROLLBACK");
                 rollback.close();
-                check("db/03_quieries.sql runs without errors", false);
+                check("db/03_queries.sql runs without errors", false);
                 System.out.println("      " + e.getMessage());
             }
 

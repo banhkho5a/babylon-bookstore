@@ -118,13 +118,7 @@ public class ServiceTests {
         return null;
     }
 
-    /**
-     * Services open Db.getConnection(). Db reads the environment once, when the
-     * class loads, and the default URL names the app database babylon.
-     * SqlTests ignores that URL: it logs in from db.properties (or the example
-     * file) and uses babylon_sql_test. Put that same URL and login into the
-     * environment before Db loads, so a plain launch does not open babylon.
-     */
+    /** Point Db at babylon_sql_test before the Db class loads. */
     private static void pointAtTestDatabase() throws Exception {
         Properties login = readLogin();
         String host = login.getProperty("db.host", "localhost");
