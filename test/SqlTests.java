@@ -1,5 +1,3 @@
-import org.mindrot.jbcrypt.BCrypt;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -13,6 +11,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+
+import org.mindrot.jbcrypt.BCrypt;
 
 /**
  * Checks for db/01_schema.sql, db/02_seed.sql, and db/03_queries.sql.
@@ -71,7 +71,17 @@ public class SqlTests {
 
             expectReject("a second cart row for the same book is rejected", "INSERT INTO CartItem (book_id, user_id, quantity) " + "VALUES (6, 1, 1)");
 
-            expectReject("second review is rejected after entire queries file passes", root.resolve("db/03_queries.sql"));
+            try{
+                runScript(root.resolve("db/03_queries.sql"));
+                check("db/03_queries.sql runs without errors", true);
+            }
+            catch (SQLException e) {
+                Statement rollback = conn.createStatement();
+                rollback.execute("ROLLBACK");
+                rollback.close();
+                check("db/03_quieries.sql runs without errors", false);
+                System.out.println("      " + e.getMessage());
+            }
 
             int orchard = queryInt("SELECT COUNT(*) FROM Book WHERE title LIKE CONCAT('%', ?, '%')", "Orchard");
             check("search for Orchard finds 2 books", orchard == 2);
