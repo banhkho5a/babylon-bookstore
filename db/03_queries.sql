@@ -253,7 +253,7 @@ VALUES (1, 16, 1);
 
 SELECT 'write a review for a Delivered purchase' AS query_name;
 INSERT INTO Review (book_id, user_id, rating, body_text, post_date)
-VALUES (6, @user_id, 4, 'Eligible because the copy was delivered.', '2026-11-16');
+VALUES (4, @user_id, 4, 'Eligible because the copy was delivered.', '2026-11-16');
 
 SELECT 'place an order from the cart' AS query_name;
 INSERT INTO Orders (user_id, order_date, arrival_date, status)
