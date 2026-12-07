@@ -15,6 +15,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- Tomcat 10.1 = Jakarta Servlet 6.0 / JSP 3.1 -->
     <tomcat.version>10.1.34</tomcat.version>
+    <exec.mainClass>SqlTests</exec.mainClass>
   </properties>
 
   <dependencies>
@@ -66,6 +67,38 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
+      </plugin>
+
+      <!-- test/SqlTests.java lives outside src/main/java. Register it as test
+           source so the editor and Maven can see jBCrypt and the MySQL driver. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <id>add-sql-test-source</id>
+            <phase>generate-test-sources</phase>
+            <goals>
+              <goal>add-test-source</goal>
+            </goals>
+            <configuration>
+              <sources>
+                <source>test</source>
+              </sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>${exec.mainClass}</mainClass>
+          <classpathScope>test</classpathScope>
+        </configuration>
       </plugin>
 
       <!-- `mvn package cargo:run` downloads Tomcat 10.1 and runs the app on it.
