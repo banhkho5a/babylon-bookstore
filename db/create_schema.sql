@@ -1,7 +1,7 @@
 -- Babylon relational schema (MySQL 8).
 -- Proposal deliverable: create_schema.sql.
 --
---   mysql -u babylon_app -pbabylon_dev_pw babylon < db/01_schema.sql
+--   mysql -u babylon_app -pbabylon_dev_pw babylon < db/create_schema.sql
 --
 -- Draft so the DAO and service layer can be written against a real schema.
 -- Justin and Sashvatha own this file and should revise it. If a name or

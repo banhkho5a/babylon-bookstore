@@ -1,9 +1,9 @@
 -- Fictional sample data for Babylon (MySQL 8).
 -- Proposal deliverable: initialize_data.sql.
 --
---   mysql -u babylon_app -pbabylon_dev_pw babylon < db/02_seed.sql
+--   mysql -u babylon_app -pbabylon_dev_pw babylon < db/initialize_data.sql
 --
--- Run after db/01_schema.sql. Every table ends with at least 20 rows and
+-- Run after db/create_schema.sql. Every table ends with at least 20 rows and
 -- no NULL values. Safe to run again: it clears the ten tables first.
 --
 -- Every member password is bookstore1, stored as a BCrypt hash ($2a$,

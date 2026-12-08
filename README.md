@@ -26,8 +26,8 @@ You don't need to install Tomcat yourself. Maven downloads Tomcat 10.1 the first
 
 ```bash
 mysql -u root < db/00_setup.sql          # add -p if your root user has a password
-mysql -u babylon_app -pbabylon_dev_pw babylon < db/01_schema.sql
-mysql -u babylon_app -pbabylon_dev_pw babylon < db/02_seed.sql
+mysql -u babylon_app -pbabylon_dev_pw babylon < db/create_schema.sql
+mysql -u babylon_app -pbabylon_dev_pw babylon < db/initialize_data.sql
 ```
 
 ### 3. Point the app at your database (one time)
@@ -71,13 +71,13 @@ Guests can browse. A login is needed only for what belongs to one member.
 
 A guest who asks for a member page, or presses an add-to-cart button, goes to the login page and comes back to the same page after logging in or registering. `LoginFilter` enforces this for every request, so a guest cannot post to the cart, order or review servlets directly.
 
-Every seeded member in `db/02_seed.sql` has the password `bookstore1`. For example, log in as `ava.nguyen@example.com`.
+Every seeded member in `db/initialize_data.sql` has the password `bookstore1`. For example, log in as `ava.nguyen@example.com`.
 
 ## Project layout
 
 ```
 pom.xml                          Maven build: WAR, Java 17, Tomcat via Cargo
-db/                              SQL scripts, run in number order (see db/README.md)
+db/                              SQL scripts, run in the order in db/README.md
 src/main/java/com/babylon/
   db/Db.java                     opens JDBC connections (the only place that does)
   web/                           servlets (controllers), e.g. HealthServlet -> /health
