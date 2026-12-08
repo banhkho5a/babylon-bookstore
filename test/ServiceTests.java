@@ -155,7 +155,7 @@ public class ServiceTests {
     private static Path repoRoot() {
         Path dir = Path.of("").toAbsolutePath();
         while (dir != null) {
-            if (Files.exists(dir.resolve("db/01_schema.sql"))) {
+            if (Files.exists(dir.resolve("db/create_schema.sql"))) {
                 return dir;
             }
             dir = dir.getParent();

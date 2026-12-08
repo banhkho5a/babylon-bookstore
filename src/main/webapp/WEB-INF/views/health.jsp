@@ -25,7 +25,7 @@
 <tr>
 <th>Tables (${tables.size()})</th>
 <td>
-<c:if test="${empty tables}">None yet. Run db/01_schema.sql once it exists.</c:if>
+<c:if test="${empty tables}">None yet. Run db/create_schema.sql once it exists.</c:if>
 <c:forEach var="table" items="${tables}" varStatus="row"><c:out value="${table}"/><c:if test="${not row.last}">, </c:if></c:forEach>
 </td>
 </tr>

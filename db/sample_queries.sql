@@ -1,6 +1,6 @@
 -- Search, update, delete, and reporting queries for Babylon.
 --
---   mysql -u babylon_app -pbabylon_dev_pw babylon < db/03_queries.sql
+--   mysql -u babylon_app -pbabylon_dev_pw babylon < db/sample_queries.sql
 --
 -- SELECT statements use session variables where the DAO will bind a
 -- PreparedStatement placeholder (?). The write section is one transaction

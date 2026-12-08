@@ -1,24 +1,24 @@
 # Database scripts
 
-Run them in number order against MySQL 8:
+Run them in this order against MySQL 8:
 
 | File | What it does | Owner |
 |---|---|---|
-| `00_setup.sql` | Creates the `babylon` database and the `babylon_app` login. Run as root, once per machine. | An |
-| `01_schema.sql` | `CREATE TABLE` statements: PKs, FKs, `NOT NULL` on every column. Proposal name: `create_schema.sql`. | Justin, Sashvatha (due Nov 15) |
-| `02_seed.sql` | Fictional sample data: at least 15 rows in every table. Proposal name: `initialize_data.sql`. | Justin, Sashvatha (due Nov 15) |
-| `03_queries.sql` | Search, update, delete, and reporting queries. Writes roll back. | Justin, Sashvatha (due Nov 22) |
+| `setup_database.sql` | Creates the `babylon` database and the `babylon_app` login. Run as root, once per machine. | An |
+| `create_schema.sql` | `CREATE TABLE` statements: PKs, FKs, `NOT NULL` on every column. | Justin, Sashvatha (due Nov 15) |
+| `initialize_data.sql` | Fictional sample data: at least 15 rows in every table. | Justin, Sashvatha (due Nov 15) |
+| `sample_queries.sql` | Search, update, delete, and reporting queries. Writes roll back. | Justin, Sashvatha (due Nov 22) |
 
 ```bash
-mysql -u root -p < db/00_setup.sql
-mysql -u babylon_app -pbabylon_dev_pw babylon < db/01_schema.sql
-mysql -u babylon_app -pbabylon_dev_pw babylon < db/02_seed.sql
-mysql -u babylon_app -pbabylon_dev_pw babylon < db/03_queries.sql
+mysql -u root -p < db/setup_database.sql
+mysql -u babylon_app -pbabylon_dev_pw babylon < db/create_schema.sql
+mysql -u babylon_app -pbabylon_dev_pw babylon < db/initialize_data.sql
+mysql -u babylon_app -pbabylon_dev_pw babylon < db/sample_queries.sql
 ```
 
-`01_schema.sql` starts with `DROP TABLE IF EXISTS ...` (children first) so it can be rerun. `02_seed.sql` clears the tables and reloads them. `03_queries.sql` only needs to be run when you want to see the query results.
+`create_schema.sql` starts with `DROP TABLE IF EXISTS ...` (children first) so it can be rerun. `initialize_data.sql` clears the tables and reloads them. `sample_queries.sql` only needs to be run when you want to see the query results.
 
-A first draft of `01_schema.sql`, `02_seed.sql`, and `03_queries.sql` is in this folder so the DAO and service layer can be written against a real schema. Justin and Sashvatha still own those files. If they change a table or column, the Java layer changes with it.
+A first draft of `create_schema.sql`, `initialize_data.sql`, and `sample_queries.sql` is in this folder so the DAO and service layer can be written against a real schema. Justin and Sashvatha still own those files. If they change a table or column, the Java layer changes with it.
 
 ## Course rules for the schema
 
