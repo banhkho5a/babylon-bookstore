@@ -15,7 +15,7 @@ import java.util.Properties;
 import org.mindrot.jbcrypt.BCrypt;
 
 /**
- * Checks for db/create_schema.sql, db/initialize_data.sql, and db/03_queries.sql.
+ * Checks for db/create_schema.sql, db/initialize_data.sql, and db/queries.sql.
  * They are loaded into babylon_sql_test, not the babylon database the app uses.
  *
  * From the repo root: mvn -q test-compile exec:java
@@ -72,14 +72,14 @@ public class SqlTests {
             expectReject("a second cart row for the same book is rejected", "INSERT INTO CartItem (book_id, user_id, quantity) " + "VALUES (6, 1, 1)");
 
             try{
-                runScript(root.resolve("db/03_queries.sql"));
-                check("db/03_queries.sql runs without errors", true);
+                runScript(root.resolve("db/queries.sql"));
+                check("db/queries.sql runs without errors", true);
             }
             catch (SQLException e) {
                 Statement rollback = conn.createStatement();
                 rollback.execute("ROLLBACK");
                 rollback.close();
-                check("db/03_queries.sql runs without errors", false);
+                check("db/queries.sql runs without errors", false);
                 System.out.println("      " + e.getMessage());
             }
 
