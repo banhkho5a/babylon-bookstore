@@ -1,5 +1,5 @@
 -- Run once per machine as the MySQL root user:
---   mysql -u root -p < db/00_setup.sql
+--   mysql -u root -p < db/setup.sql
 -- Creates the database and the login the app uses (matches db.properties.example).
 
 CREATE DATABASE IF NOT EXISTS babylon

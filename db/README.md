@@ -10,7 +10,7 @@ Run them in this order against MySQL 8:
 | `queries.sql` | Search, update, delete, and reporting queries. Writes roll back. | Justin, Sashvatha (due Nov 22) |
 
 ```bash
-mysql -u root -p < db/00_setup.sql
+mysql -u root -p < db/setup.sql
 mysql -u babylon_app -pbabylon_dev_pw babylon < db/create_schema.sql
 mysql -u babylon_app -pbabylon_dev_pw babylon < db/initialize_data.sql
 mysql -u babylon_app -pbabylon_dev_pw babylon < db/queries.sql

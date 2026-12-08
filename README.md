@@ -25,7 +25,7 @@ You don't need to install Tomcat yourself. Maven downloads Tomcat 10.1 the first
 ### 2. Create the database and app login (one time)
 
 ```bash
-mysql -u root < db/00_setup.sql          # add -p if your root user has a password
+mysql -u root < db/setup.sql          # add -p if your root user has a password
 mysql -u babylon_app -pbabylon_dev_pw babylon < db/create_schema.sql
 mysql -u babylon_app -pbabylon_dev_pw babylon < db/initialize_data.sql
 ```
@@ -36,7 +36,7 @@ mysql -u babylon_app -pbabylon_dev_pw babylon < db/initialize_data.sql
 cp src/main/resources/db.properties.example src/main/resources/db.properties
 ```
 
-The defaults match `00_setup.sql`. `db.properties` is git-ignored, so a password you change stays on your machine. You can use the environment variables `BABYLON_DB_URL`, `BABYLON_DB_USER` and `BABYLON_DB_PASSWORD` instead.
+The defaults match `setup.sql`. `db.properties` is git-ignored, so a password you change stays on your machine. You can use the environment variables `BABYLON_DB_URL`, `BABYLON_DB_USER` and `BABYLON_DB_PASSWORD` instead.
 
 ### 4. Build and run
 
